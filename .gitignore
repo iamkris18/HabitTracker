@@ -8,6 +8,11 @@
 # dependencies
 /node_modules
 
+.angular/
+node_modules/
+dist/
+coverage/
+
 # IDEs and editors
 /.idea
 .project
