@@ -17,6 +17,11 @@
 .settings/
 *.sublime-workspace
 
+.angular/
+node_modules/
+dist/
+coverage/
+
 # .gitignore
 .iml
 .xml
