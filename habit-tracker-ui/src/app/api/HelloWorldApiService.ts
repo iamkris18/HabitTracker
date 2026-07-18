@@ -14,17 +14,17 @@ export class HelloWorldApiService {
     return this.http.get<any>(`${this.API_URL}/helloWorld`);
   }
 
-  callSaveHabbitApi(data: any,monthNumber: number): Observable<any> {
+  callSaveHabbitApi(data: any,username: String,monthNumber: number): Observable<any> {
     console.log('Calling Save API');
 
     return this.http.put(
-      `http://localhost:8080/api/habits/Krishna/2026/${monthNumber}`,
+      `http://localhost:8080/api/habits/${username}/2026/${monthNumber}`,
       data
     );
   }
 
-    getHabbitsBasedOnUsernameYearMonth(monthNumber :number): Observable<any> {
-    return this.http.get<any>(`${this.API_URL}/api/habits/Krishna/2026/${monthNumber}`);
+    getHabbitsBasedOnUsernameYearMonth(username: String, monthNumber :number): Observable<any> {
+    return this.http.get<any>(`${this.API_URL}/api/habits/${username}/2026/${monthNumber}`);
   }
 
   //   getHabbitsBasedOnUsernameYearMonth(data: any,monthNumber: number): Observable<any> {

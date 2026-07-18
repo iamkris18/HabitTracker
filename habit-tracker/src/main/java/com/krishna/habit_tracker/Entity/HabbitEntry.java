@@ -1,14 +1,17 @@
 package com.krishna.habit_tracker.Entity;
 
 import com.krishna.habit_tracker.Enums.Status;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -35,21 +38,31 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @NoArgsConstructor
-@AllArgsConstructor
+@Table(
+        name = "habbit_entry",
+        // The database itself now guarantees a habit can only have ONE
+        // entry per date. This is the important fix: previously nothing
+        // stopped two rows existing for the same habit+date if application
+        // code ever had a bug - now the insert itself fails loudly instead
+        // of silently corrupting the data. A unique constraint like this
+        // also acts as an index, so lookups by (habbit, date) stay fast
+        // without needing a separate index definition.
+        uniqueConstraints = @UniqueConstraint(name = "uq_habbit_entry_habbit_date", columnNames = {"habbit_id", "date"})
+)
 public class HabbitEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "habbit_id", nullable = false)
     private Habbit habbit;
 
+    @Column(nullable = false)
     private LocalDate date;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Status status;
-
-    @ManyToOne
-    private UserEntry userEntry;
 }

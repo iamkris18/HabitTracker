@@ -94,7 +94,7 @@ const request = {
 
 const monthNumber = Months.indexOf(this.selectedMonth) + 1;
 
-this.helloWorldApi.callSaveHabbitApi(request,monthNumber).subscribe({
+this.helloWorldApi.callSaveHabbitApi(request, this.username,monthNumber).subscribe({
   next: res => console.log(res),
   error: err => console.error(err)
 }); 
@@ -132,9 +132,9 @@ async loadHabits() {
 
   // Otherwise load from DB
   const monthNumber = this.months.indexOf(this.selectedMonth) + 1;
-  this.habits = this.createEmptyHabits();
+  // this.habits = this.createEmptyHabits();
   this.helloWorldApi
-      .getHabbitsBasedOnUsernameYearMonth(monthNumber)
+      .getHabbitsBasedOnUsernameYearMonth(this.username,monthNumber)
       .subscribe({
 
         next: (res: any[]) => {
