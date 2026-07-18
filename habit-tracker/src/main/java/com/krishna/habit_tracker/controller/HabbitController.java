@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * REST API for reading and saving a user's habit grid for a given month.
+ * REST API for reading and saving a user's habi t grid for a given month.
  * <p>
  * All endpoints live under {@code /api/habits/{username}/{year}/{month}}
  * because a month's worth of habit data is naturally identified by all
