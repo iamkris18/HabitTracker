@@ -31,7 +31,7 @@ export class HabitTracker implements OnInit {
   days = Array.from({ length: 31 }, (_, i) => i + 1);
 
   habits: Habit[] = this.createEmptyHabits();
-
+ 
   ngOnInit(): void {
     this.username = this.route.snapshot.params['username'];
 
