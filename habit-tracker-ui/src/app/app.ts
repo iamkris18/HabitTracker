@@ -9,6 +9,6 @@ import { ToastContainer } from './shared/toast/toast-container';
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('habit-tracker-ui');
+  protected readonly title = signal('Habify');
 
-}
+}
