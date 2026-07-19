@@ -1,2 +1,9 @@
+<!--
+  Each route now owns its full layout (the public landing page has its
+  own navbar/footer, the login page is a centered card, and the future
+  dashboard will have its own sidebar/topbar) rather than sharing one
+  global header - their layouts are different enough that forcing a
+  single shared shell no longer made sense. See app.ts for details.
+-->
 <router-outlet></router-outlet>
 <app-toast-container></app-toast-container>

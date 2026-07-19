@@ -1,12 +1,9 @@
-import { Component, OnInit ,inject} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Habit,Months } from './Habit';
 import { AuthService } from '../security/auth.service';
-import { HelloWorldApiService } from '../api/HelloWorldApiService';
-
-import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-habit-tracker',
@@ -19,10 +16,6 @@ export class HabitTracker implements OnInit {
 
   constructor(private route: ActivatedRoute,public authService: AuthService) {}
 
-    private helloWorldApi = inject(HelloWorldApiService);
-    
-  private http = inject(HttpClient);
-
   username = '';
   selectedMonth = '';
 
@@ -31,7 +24,7 @@ export class HabitTracker implements OnInit {
   days = Array.from({ length: 31 }, (_, i) => i + 1);
 
   habits: Habit[] = this.createEmptyHabits();
- 
+
   ngOnInit(): void {
     this.username = this.route.snapshot.params['username'];
 
@@ -54,6 +47,16 @@ export class HabitTracker implements OnInit {
     return `habitTracker_${this.username}_${this.selectedMonth}`;
   }
 
+  onMonthChange(): void {
+    console.log('Selected Month:', this.selectedMonth);
+
+    if (!this.selectedMonth) {
+      this.habits = this.createEmptyHabits();
+      return;
+    }
+
+    this.load();
+  }
 
   save(): void {
 
@@ -84,101 +87,52 @@ export class HabitTracker implements OnInit {
       JSON.stringify(habitsToSave)
     );
 
-    // this.helloWorldApi.callSaveHabbitApi(habitsToSave);
-
-console.log('Before API');
-
-const request = {
-  habits: habitsToSave
-};
-
-const monthNumber = Months.indexOf(this.selectedMonth) + 1;
-
-this.helloWorldApi.callSaveHabbitApi(request, this.username,monthNumber).subscribe({
-  next: res => console.log(res),
-  error: err => console.error(err)
-}); 
-
-console.log('After API');
- 
     console.log('Data Saved Successfully');
-  } 
-
-async onMonthChange() { 
-    if (!this.selectedMonth) {
-    this.habits = this.createEmptyHabits();
-    return;
   }
 
-  await this.loadHabits();
-  this.habits;
-  return;
-}
+  load(): void {
 
-async loadHabits() {
+    if (!this.selectedMonth) {
+      return;
+    }
 
-  const key = this.getStorageKey();
+    const key = this.getStorageKey();
 
-  const data = localStorage.getItem('key');
+    console.log('================================');
+    console.log('Loading Habit Data');
+    console.log('Key:', key);
+    console.log('================================');
 
-  // Load from localStorage if present
-  if (data) {
+    const data = localStorage.getItem(key);
+
+    if (!data) {
+      console.log('No data found for selected month');
+
+      this.habits = this.createEmptyHabits();
+      return;
+    }
 
     const savedHabits = JSON.parse(data);
 
-    this.populateHabits(savedHabits);
-    
-  }
+    console.log('Data Found:', savedHabits);
 
-  // Otherwise load from DB
-  const monthNumber = this.months.indexOf(this.selectedMonth) + 1;
-  // this.habits = this.createEmptyHabits();
-  this.helloWorldApi
-      .getHabbitsBasedOnUsernameYearMonth(this.username,monthNumber)
-      .subscribe({
+    this.habits = savedHabits.map((habit: any) => ({
+      name: habit.name,
+      days: Array.from(
+        { length: 31 },
+        (_, index) => habit.completedDays.includes(index + 1)
+      )
+    }));
 
-        next: (res: any[]) => {
-
-          console.log("Loaded from DB", res);
-
-          this.populateHabits(res);
-        },
-
-        error: err => {
-          console.error(err);
-          this.habits = this.createEmptyHabits();
-        }
-
+    while (this.habits.length < 10) {
+      this.habits.push({
+        name: '',
+        days: Array(31).fill(false)
       });
+    }
 
-}
-
-private populateHabits(savedHabits: any[]): void {
-
-  this.habits = savedHabits.map(habit => ({
-
-    name: habit.name,
-    days: Array.from(
-      { length: 31 },
-      (_, index) => habit.completedDays.includes(index + 1)
-    )
-
-  }));
-
-  while (this.habits.length < 10) {
-
-    this.habits.push({
-
-      name: '',
-
-      days: Array(31).fill(false)
-
-    });
-
+    console.log('UI Habits Loaded:', this.habits);
   }
-  this.habits;
-
-}
 
   getDayScore(dayIndex: number): number {
     return this.habits.filter(h => h.days[dayIndex]).length;

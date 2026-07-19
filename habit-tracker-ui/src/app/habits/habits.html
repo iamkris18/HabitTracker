@@ -1,0 +1,284 @@
+<div class="d-flex habits-shell">
+  <app-sidebar [isOpenMobile]="isMobileSidebarOpen" (closeMobile)="closeMobileSidebar()"></app-sidebar>
+
+  <div class="flex-grow-1 main-content-col">
+    <app-topbar
+      [username]="authUsername"
+      [showMonthSelector]="false"
+      (toggleSidebar)="toggleMobileSidebar()"
+      (logout)="onLogout()"
+    ></app-topbar>
+
+    <main class="p-3 p-md-4">
+      <!-- Page header: title + search + Add Habit -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+          <h1 class="h4 fw-bold mb-1">Your Habits</h1>
+          <p class="text-secondary small mb-0">Create, edit, and organize the habits you're tracking.</p>
+        </div>
+        <div class="d-flex gap-2">
+          <div class="input-group search-input">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-secondary"></i></span>
+            <input
+              type="search"
+              class="form-control border-start-0"
+              placeholder="Search habits..."
+              [(ngModel)]="searchTerm"
+              aria-label="Search habits"
+            />
+          </div>
+          <button type="button" class="btn btn-primary rounded-pill px-3 px-md-4 flex-shrink-0" (click)="openCreateForm()">
+            <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">Add Habit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty state: no habits created yet -->
+      <div class="card border-0 shadow-sm rounded-4 text-center py-5" *ngIf="!hasAnyHabits">
+        <div class="card-body">
+          <i class="bi bi-clipboard-plus display-1 text-primary opacity-25"></i>
+          <h5 class="fw-semibold mt-3">No habits yet</h5>
+          <p class="text-secondary mb-3">Create your first habit and it'll show up on your Dashboard right away.</p>
+          <button type="button" class="btn btn-primary rounded-pill px-4" (click)="openCreateForm()">
+            <i class="bi bi-plus-lg me-1"></i>Add your first habit
+          </button>
+        </div>
+      </div>
+
+      <!-- No search results -->
+      <div class="card border-0 shadow-sm rounded-4 text-center py-5" *ngIf="hasAnyHabits && filteredHabits.length === 0">
+        <div class="card-body">
+          <i class="bi bi-search display-4 text-secondary opacity-50"></i>
+          <p class="text-secondary mt-3 mb-0">No habits match "{{ searchTerm }}".</p>
+        </div>
+      </div>
+
+      <!-- Habit cards -->
+      <div class="row g-3" *ngIf="filteredHabits.length > 0">
+        <div class="col-12 col-sm-6 col-lg-4" *ngFor="let habit of filteredHabits">
+          <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift habit-card" [class.habit-card-inactive]="!habit.active">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-start justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span
+                    class="habit-card-icon rounded-4 d-inline-flex align-items-center justify-content-center"
+                    [style.backgroundColor]="habit.color + '22'"
+                    [style.color]="habit.color"
+                  >
+                    <i class="bi fs-5" [class]="habit.icon"></i>
+                  </span>
+                  <div>
+                    <h6 class="fw-semibold mb-0">{{ habit.name }}</h6>
+                    <span class="badge bg-light text-secondary border fw-normal mt-1">{{ habit.category }}</span>
+                  </div>
+                </div>
+
+                <!-- Active/inactive switch -->
+                <div class="form-check form-switch mb-0">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    role="switch"
+                    [checked]="habit.active"
+                    (change)="toggleActive(habit)"
+                    [attr.aria-label]="'Toggle ' + habit.name + ' active state'"
+                  />
+                </div>
+              </div>
+
+              <p class="text-secondary small mb-3" *ngIf="habit.description">{{ habit.description }}</p>
+
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-light text-secondary border fw-normal">
+                  <i class="bi bi-flag me-1"></i>{{ habit.goal }}
+                </span>
+                <span class="badge bg-light text-secondary border fw-normal text-capitalize">
+                  <i class="bi bi-calendar-week me-1"></i>{{ habit.frequency }}
+                </span>
+              </div>
+
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="badge rounded-pill bg-warning-subtle text-warning" *ngIf="habit.currentStreak > 0">
+                  <i class="bi bi-fire"></i> {{ habit.currentStreak }} day streak
+                </span>
+                <span class="small text-secondary" *ngIf="habit.currentStreak === 0">No streak yet</span>
+              </div>
+
+              <div class="mb-3">
+                <div class="d-flex justify-content-between small text-secondary mb-1">
+                  <span>Completion (this month)</span>
+                  <span class="fw-medium">{{ habit.completionPercentage }}%</span>
+                </div>
+                <div class="progress" style="height: 6px">
+                  <div
+                    class="progress-bar"
+                    [style.backgroundColor]="habit.color"
+                    [style.width.%]="habit.completionPercentage"
+                    role="progressbar"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Actions / inline delete confirmation -->
+              <div class="d-flex gap-2" *ngIf="confirmDeleteId() !== habit.id">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill flex-grow-1" (click)="openEditForm(habit)">
+                  <i class="bi bi-pencil me-1"></i>Edit
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger rounded-pill flex-grow-1"
+                  (click)="requestDelete(habit.id)"
+                >
+                  <i class="bi bi-trash me-1"></i>Delete
+                </button>
+              </div>
+              <div class="d-flex align-items-center gap-2" *ngIf="confirmDeleteId() === habit.id">
+                <span class="small text-danger flex-grow-1">Delete this habit?</span>
+                <button type="button" class="btn btn-sm btn-danger rounded-pill" (click)="confirmDelete(habit)">Yes</button>
+                <button type="button" class="btn btn-sm btn-light rounded-pill" (click)="cancelDelete()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ============================== ADD/EDIT HABIT PANEL ============================== -->
+<div class="habit-form-backdrop" *ngIf="isFormOpen()" (click)="closeForm()"></div>
+
+<div class="habit-form-panel bg-white shadow-lg" [class.habit-form-panel-open]="isFormOpen()">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="d-flex flex-column h-100" *ngIf="isFormOpen()">
+    <div class="d-flex align-items-center justify-content-between p-4 border-bottom">
+      <h5 class="fw-bold mb-0">{{ editingId() ? 'Edit Habit' : 'Add Habit' }}</h5>
+      <button type="button" class="btn btn-sm btn-light rounded-circle" (click)="closeForm()" aria-label="Close">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="p-4 overflow-auto flex-grow-1">
+      <!-- Name -->
+      <div class="mb-3">
+        <label for="habitName" class="form-label fw-medium">Name</label>
+        <input
+          id="habitName"
+          type="text"
+          class="form-control"
+          formControlName="name"
+          placeholder="e.g. Morning Run"
+          [class.is-invalid]="form.controls.name.invalid && form.controls.name.touched"
+        />
+        <div class="invalid-feedback" *ngIf="form.controls.name.errors?.['required'] && form.controls.name.touched">
+          Name is required.
+        </div>
+        <div class="invalid-feedback" *ngIf="form.controls.name.errors?.['minlength'] && form.controls.name.touched">
+          Name must be at least 2 characters.
+        </div>
+      </div>
+
+      <!-- Goal -->
+      <div class="mb-3">
+        <label for="habitGoal" class="form-label fw-medium">Goal</label>
+        <input
+          id="habitGoal"
+          type="text"
+          class="form-control"
+          formControlName="goal"
+          placeholder="e.g. Daily, 8 glasses, 30 min"
+          [class.is-invalid]="form.controls.goal.invalid && form.controls.goal.touched"
+        />
+        <div class="invalid-feedback" *ngIf="form.controls.goal.errors?.['required'] && form.controls.goal.touched">
+          Goal is required.
+        </div>
+      </div>
+
+      <!-- Color picker -->
+      <div class="mb-3">
+        <label class="form-label fw-medium">Color</label>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <button
+            type="button"
+            *ngFor="let swatch of colorSwatches"
+            class="color-swatch rounded-circle border-0"
+            [style.backgroundColor]="swatch"
+            [class.color-swatch-selected]="form.controls.color.value === swatch"
+            (click)="selectColor(swatch)"
+            [attr.aria-label]="'Select color ' + swatch"
+          ></button>
+          <input
+            type="color"
+            class="form-control form-control-color"
+            formControlName="color"
+            title="Choose a custom color"
+          />
+        </div>
+      </div>
+
+      <!-- Icon picker -->
+      <div class="mb-3">
+        <label class="form-label fw-medium">Icon</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button
+            type="button"
+            *ngFor="let choice of iconChoices"
+            class="icon-swatch rounded-3 border d-inline-flex align-items-center justify-content-center"
+            [class.icon-swatch-selected]="form.controls.icon.value === choice"
+            (click)="selectIcon(choice)"
+            [attr.aria-label]="'Select icon ' + choice"
+          >
+            <i class="bi" [class]="choice"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category / Frequency / Target type -->
+      <div class="row g-3 mb-3">
+        <div class="col-6">
+          <label for="habitCategory" class="form-label fw-medium">Category</label>
+          <select id="habitCategory" class="form-select" formControlName="category">
+            <option *ngFor="let category of categories" [value]="category">{{ category }}</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label for="habitFrequency" class="form-label fw-medium">Frequency</label>
+          <select id="habitFrequency" class="form-select" formControlName="frequency">
+            <option value="daily">Daily</option>
+            <option value="weekdays">Weekdays</option>
+            <option value="weekends">Weekends</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="habitTargetType" class="form-label fw-medium">Target Type</label>
+        <select id="habitTargetType" class="form-select" formControlName="targetType">
+          <option value="checkbox">Simple check-off</option>
+          <option value="count">Count (e.g. glasses, reps)</option>
+          <option value="duration">Duration (e.g. minutes)</option>
+        </select>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <label for="habitDescription" class="form-label fw-medium">Description <span class="text-secondary fw-normal">(optional)</span></label>
+        <textarea
+          id="habitDescription"
+          class="form-control"
+          rows="3"
+          formControlName="description"
+          placeholder="Any notes about this habit..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="p-4 border-top d-flex gap-2">
+      <button type="button" class="btn btn-outline-secondary rounded-pill flex-grow-1" (click)="closeForm()">Cancel</button>
+      <button type="submit" class="btn btn-primary rounded-pill flex-grow-1" [disabled]="isSaving()">
+        <span *ngIf="isSaving()" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        {{ editingId() ? 'Save Changes' : 'Create Habit' }}
+      </button>
+    </div>
+  </form>
+</div>
