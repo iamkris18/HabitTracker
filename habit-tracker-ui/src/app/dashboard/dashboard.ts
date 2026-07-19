@@ -1,9 +1,8 @@
-import { Component, inject, OnDestroy, OnInit, signal,DestroyRef } from '@angular/core';
+import { Component, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { NgFor, NgIf } from '@angular/common';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { forkJoin } from 'rxjs';
 import { AuthService } from '../security/auth.service';
 import { HabitStorageService } from '../services/habit-storage.service';
 import { ToastService } from '../shared/toast/toast.service';
@@ -12,8 +11,6 @@ import { HabitEntry } from '../models/habit-entry.model';
 import { calculateCompletionPercentage, calculateCurrentStreak, elapsedDaysInMonth } from '../shared/utils/habit-stats.util';
 import { StatCard } from '../shared/stat-card/stat-card';
 import { Sidebar } from './components/sidebar/sidebar';
-
-import { HttpClient } from '@angular/common/http';
 import { Topbar } from './components/topbar/topbar';
 import { HabitTable, DashboardHabit, DayColumn, HabitDayToggle } from './components/habit-table/habit-table';
 
@@ -28,7 +25,10 @@ const TIP_ROTATION_INTERVAL_MS = 20000;
  * {@link HabitStorageService} (see app.config.ts for the DI wiring).
  * Habits created/edited on the /habits page appear here automatically
  * (no refresh needed) because both pages read from the same singleton
- * service instance and its shared `habits$` stream.
+ * service instance and its shared `habits$` stream. `isLoading`,
+ * `errorMessage`, and `habits` are Signals (not plain fields) because
+ * this project runs zoneless - see the field comments below for why
+ * that matters.
  */
 @Component({
   selector: 'app-dashboard',
@@ -42,19 +42,27 @@ export class Dashboard implements OnInit, OnDestroy {
   private readonly toastService = inject(ToastService);
   private readonly router = inject(Router);
 
-  /** True while the initial month's data is being loaded - drives the skeleton UI. */
-  isLoading = true;
+  /**
+   * True while the selected month's data is being loaded - drives the
+   * skeleton UI. This is a signal, not a plain boolean, because it's
+   * flipped inside HTTP .subscribe() callbacks. This project runs
+   * zoneless (no zone.js), so a plain field changed inside an async
+   * callback never triggers a re-render on its own - only a native DOM
+   * event or a signal write does. Without this, the skeleton stays on
+   * screen until some unrelated click happens to trigger a check.
+   */
+  isLoading = signal(true);
 
-  /** Set when loading the selected month fails, so the template can show a retry banner instead of a blank/broken page. */
-  errorMessage: string | null = null;
+  /** Set when loading the selected month fails. Also timer/HTTP-driven, so also a signal - see isLoading's comment. */
+  errorMessage = signal<string | null>(null);
 
   selectedYear = new Date().getFullYear();
   selectedMonth = new Date().getMonth() + 1; // 1-12
 
-  habits: DashboardHabit[] = [];
+  /** The habits shown in the grid for the selected month. Also a signal, for the same reason as isLoading - it's written from inside .subscribe(). */
+  habits = signal<DashboardHabit[]>([]);
   isMobileSidebarOpen = false;
 
-  private http = inject(HttpClient);
   /**
    * Index into `tips`/`quotes` of the message currently shown, advanced
    * every TIP_ROTATION_INTERVAL_MS. This MUST be a signal, not a plain
@@ -82,8 +90,7 @@ export class Dashboard implements OnInit, OnDestroy {
     'Success is the sum of small efforts, repeated day in and day out.',
   ];
 
-  private destroyRef = inject(DestroyRef);
-
+    private destroyRef = inject(DestroyRef);
   ngOnInit(): void {
     // Whenever the underlying habit list changes (a habit was created,
     // edited, or deleted - on this page or on /habits) reload this
@@ -91,7 +98,8 @@ export class Dashboard implements OnInit, OnDestroy {
     // never require refresh" true even across navigation.
     // this.habitStorage.habits$.pipe(takeUntilDestroyed()).subscribe(() => this.loadSelectedMonth());
 
-      this.habitStorage.habits$
+
+          this.habitStorage.habits$
     .pipe(takeUntilDestroyed(this.destroyRef))
     .subscribe(() => this.loadSelectedMonth());
 
@@ -149,17 +157,18 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   get totalHabits(): number {
-    return this.habits.length;
+    return this.habits().length;
   }
 
   /** Percentage of tracked days (up to today, for the current month) that were completed, averaged across all habits. */
   get completionRate(): number {
     const elapsedDays = this.elapsedDays();
-    if (this.habits.length === 0 || elapsedDays === 0) {
+    const currentHabits = this.habits();
+    if (currentHabits.length === 0 || elapsedDays === 0) {
       return 0;
     }
-    const possible = this.habits.length * elapsedDays;
-    const completed = this.habits.reduce(
+    const possible = currentHabits.length * elapsedDays;
+    const completed = currentHabits.reduce(
       (sum, habit) => sum + habit.completedDays.filter((day) => day <= elapsedDays).length,
       0
     );
@@ -222,71 +231,34 @@ export class Dashboard implements OnInit, OnDestroy {
    * error toast is shown instead of leaving the UI out of sync with
    * what's actually stored.
    */
-  // onToggleDay(event: HabitDayToggle): void {
-  //   const habit = this.habits.find((h) => h.id === event.habitId);
-  //   if (!habit) {
-  //     return;
-  //   }
-
-  //   const wasCompleted = habit.completedDays.includes(event.day);
-  //   const date = this.toIsoDate(this.selectedYear, this.selectedMonth, event.day);
-
-  //   this.habitStorage.toggleEntry(this.authService.userId(), event.habitId, date).subscribe({
-  //     next: () => {
-  //       // The habits$ subscription in ngOnInit only fires on
-  //       // create/update/delete, not on entry toggles (entries are a
-  //       // separate stream), so we refresh this month's view directly
-  //       // here to pick up the new completion state and recomputed stats.
-  //       // this.loadSelectedMonth();
-  //       this.toastService.success(
-  //         wasCompleted
-  //           ? `"${habit.name}" unmarked for day ${event.day}`
-  //           : `"${habit.name}" marked as done for day ${event.day}`
-  //       );
-  //     },
-  //     error: (err: HttpErrorResponse) => {
-  //       const detail = err.status === 0 ? "can't reach the server" : err.error?.message ?? 'please try again';
-  //       this.toastService.error(`Couldn't save "${habit.name}" - ${detail}.`);
-  //     },
-  //   });
-  // }
-
   onToggleDay(event: HabitDayToggle): void {
-  const habit = this.habits.find(h => h.id === event.habitId);
-
-  if (!habit) {
-    return;
-  }
-
-  const wasCompleted = habit.completedDays.includes(event.day);
-  const date = this.toIsoDate(this.selectedYear, this.selectedMonth, event.day);
-
-  this.habitStorage.toggleEntry(this.authService.userId(), event.habitId, date).subscribe({
-    next: () => {
-
-      // Update UI
-      if (wasCompleted) {
-        habit.completedDays = habit.completedDays.filter(d => d !== event.day);
-      } else {
-        habit.completedDays = [...habit.completedDays, event.day];
-      }
-
-      this.habits = [...this.habits];
-      this.toastService.success(
-        wasCompleted
-          ? `"${habit.name}" unmarked for day ${event.day}`
-          : `"${habit.name}" marked as done for day ${event.day}`
-      );
-    },
-    error: (err: HttpErrorResponse) => {
-      const detail = err.status === 0
-        ? "can't reach the server"
-        : err.error?.message ?? "please try again";
-
-      this.toastService.error(`Couldn't save "${habit.name}" - ${detail}.`);
+    const habit = this.habits().find((h) => h.id === event.habitId);
+    if (!habit) {
+      return;
     }
-  });
-}
+
+    const wasCompleted = habit.completedDays.includes(event.day);
+    const date = this.toIsoDate(this.selectedYear, this.selectedMonth, event.day);
+
+    this.habitStorage.toggleEntry(this.authService.userId(), event.habitId, date).subscribe({
+      next: () => {
+        // The habits$ subscription in ngOnInit only fires on
+        // create/update/delete, not on entry toggles (entries are a
+        // separate stream), so we refresh this month's view directly
+        // here to pick up the new completion state and recomputed stats.
+        this.loadSelectedMonth();
+        this.toastService.success(
+          wasCompleted
+            ? `"${habit.name}" unmarked for day ${event.day}`
+            : `"${habit.name}" marked as done for day ${event.day}`
+        );
+      },
+      error: (err: HttpErrorResponse) => {
+        const detail = err.status === 0 ? "can't reach the server" : err.error?.message ?? 'please try again';
+        this.toastService.error(`Couldn't save "${habit.name}" - ${detail}.`);
+      },
+    });
+  }
 
   toggleMobileSidebar(): void {
     this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
@@ -320,45 +292,51 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   /**
-   * Loads the currently selected month's habits + entries together and
-   * combines them into the DashboardHabit shape the table needs. Habits
-   * and entries are fetched in parallel with forkJoin (rather than one
-   * after the other) since neither depends on the other's result.
+   * Loads the currently selected month's habits, then that month's
+   * entries, and combines them into the DashboardHabit shape the table
+   * needs.
+   * <p>
+   * This uses two plain, nested `subscribe()` calls instead of an RxJS
+   * combinator like `forkJoin`: we ask for the habit list first, and
+   * only once that succeeds do we ask for the month's entries. It's a
+   * little more code than forkJoin, but it's easier to read for anyone
+   * who isn't deep into RxJS yet - each step is just "call the API, get
+   * the result, do the next thing" - and it behaves the same way from
+   * the user's point of view.
    */
   private loadSelectedMonth(): void {
-    this.isLoading = false;
-    this.errorMessage = null;
+    // this.isLoading.set(true);
+    this.errorMessage.set(null);
     const userId = this.authService.userId();
 
-      this.http
-        .get<any>(
-          `http://localhost:8080/api/habits/${userId}/${this.selectedYear}/${this.selectedMonth}`
-        )
-        .subscribe({
-          next: (habits) => {
-            this.habits = habits;
-          },
-          error: (err) => {
-            console.error(err);
-          }
-        });
+    this.habitStorage.getHabits(userId).subscribe({
+      next: (habits) => {
+        this.habitStorage.getEntriesForMonth(userId, this.selectedYear, this.selectedMonth).subscribe({
+          next: (entries) => {
+            const dashboardHabits = habits
+              .filter((h) => h.active)
+              .sort((a, b) => a.displayOrder - b.displayOrder)
+              .map((habit) => this.toDashboardHabit(habit, entries));
 
-    // forkJoin({
-    //   habits: this.habitStorage.getHabits(userId),
-    //   entries: this.habitStorage.getEntriesForMonth(userId, this.selectedYear, this.selectedMonth),
-    // }).subscribe({
-    //   next: ({ habits, entries }) => {
-    //     this.habits = habits
-    //       .filter((h) => h.active)
-    //       .sort((a, b) => a.displayOrder - b.displayOrder)
-    //       .map((habit) => this.toDashboardHabit(habit, entries));
-    //     this.isLoading = false;
-    //   },
-    //   error: () => {
-    //     this.isLoading = false;
-    //     this.errorMessage = "Couldn't load your habits. Is the backend running on localhost:8080?";
-    //   },
-    // });
+            // .set() is what actually makes the new data appear on
+            // screen without a refresh - see the comment on the
+            // `habits` field declaration above for why a plain
+            // assignment (`this.habits = ...`) would silently fail to
+            // update the view in this zoneless project.
+            this.habits.set(dashboardHabits);
+            this.isLoading.set(false);
+          },
+          error: () => {
+            this.isLoading.set(false);
+            this.errorMessage.set("Couldn't load this month's completions. Is the backend running on localhost:8080?");
+          },
+        });
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set("Couldn't load your habits. Is the backend running on localhost:8080?");
+      },
+    });
   }
 
   /** Re-attempts the load after a failure - bound to the error banner's Retry button. */
@@ -391,7 +369,8 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   private isDayFullyCompleted(day: number): boolean {
-    return this.habits.length > 0 && this.habits.every((habit) => habit.completedDays.includes(day));
+    const currentHabits = this.habits();
+    return currentHabits.length > 0 && currentHabits.every((habit) => habit.completedDays.includes(day));
   }
 
   private toIsoDate(year: number, month: number, day: number): string {
