@@ -1,0 +1,14 @@
+<div class="toast-stack position-fixed bottom-0 end-0 p-3">
+  <div
+    class="toast show border-0 shadow rounded-4 mb-2"
+    role="status"
+    aria-live="polite"
+    *ngFor="let toast of toasts()"
+  >
+    <div class="toast-body d-flex align-items-center gap-2 bg-white rounded-4">
+      <i class="bi" [class]="iconFor(toast.variant)"></i>
+      <span class="small flex-grow-1">{{ toast.message }}</span>
+      <button type="button" class="btn-close btn-sm" aria-label="Dismiss" (click)="dismiss(toast.id)"></button>
+    </div>
+  </div>
+</div>
