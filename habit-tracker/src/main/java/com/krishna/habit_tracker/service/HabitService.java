@@ -1,6 +1,6 @@
 package com.krishna.habit_tracker.service;
 
-import com.krishna.habit_tracker.dto.HabbitRequestDto;
+import com.krishna.habit_tracker.dto.HabitRequestDto;
 import com.krishna.habit_tracker.dto.HabitCreateRequestDto;
 import com.krishna.habit_tracker.dto.HabitResponseDto;
 import com.krishna.habit_tracker.dto.HabitUpdateRequestDto;
@@ -90,5 +90,5 @@ public interface HabitService {
      * @param habits the full list of habit rows currently in the grid
      * @return the saved state, in the same shape {@link #getHabitsForMonth} returns
      */
-    List<HabitResponseDto> saveHabitsForMonth(String username, int year, int month, List<HabbitRequestDto> habits);
+    List<HabitResponseDto> saveHabitsForMonth(String username, int year, int month, List<HabitRequestDto> habits);
 }

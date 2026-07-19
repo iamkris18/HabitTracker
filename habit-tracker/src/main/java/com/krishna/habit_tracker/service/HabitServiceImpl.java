@@ -1,13 +1,13 @@
 package com.krishna.habit_tracker.service;
 
-import com.krishna.habit_tracker.Entity.Habbit;
-import com.krishna.habit_tracker.Entity.HabbitEntry;
+import com.krishna.habit_tracker.Entity.Habit;
+import com.krishna.habit_tracker.Entity.HabitEntry;
 import com.krishna.habit_tracker.Entity.UserEntry;
 import com.krishna.habit_tracker.Enums.Status;
-import com.krishna.habit_tracker.dao.HabbitDao;
-import com.krishna.habit_tracker.dao.HabbitEntryDao;
+import com.krishna.habit_tracker.dao.HabitDao;
+import com.krishna.habit_tracker.dao.HabitEntryDao;
 import com.krishna.habit_tracker.dao.UserEntryDao;
-import com.krishna.habit_tracker.dto.HabbitRequestDto;
+import com.krishna.habit_tracker.dto.HabitRequestDto;
 import com.krishna.habit_tracker.dto.HabitCreateRequestDto;
 import com.krishna.habit_tracker.dto.HabitResponseDto;
 import com.krishna.habit_tracker.dto.HabitUpdateRequestDto;
@@ -41,8 +41,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HabitServiceImpl implements HabitService {
 
-    private final HabbitDao habbitDao;
-    private final HabbitEntryDao habbitEntryDao;
+    private final HabitDao habitDao;
+    private final HabitEntryDao habitEntryDao;
     private final UserEntryDao userEntryDao;
 
     /** {@inheritDoc} */
@@ -69,11 +69,11 @@ public class HabitServiceImpl implements HabitService {
         // Reject a duplicate name up front with a clear 409, rather than
         // letting it fail later with a confusing constraint violation (or,
         // worse, silently merging into an existing habit).
-        habbitDao.findByUserEntryAndNameIgnoreCase(user, name).ifPresent(existing -> {
+        habitDao.findByUserEntryAndNameIgnoreCase(user, name).ifPresent(existing -> {
             throw new DuplicateHabitException("A habit named '" + name + "' already exists.");
         });
 
-        Habbit habit = new Habbit();
+        Habit habit = new Habit();
         habit.setUserEntry(user);
         habit.setName(name);
         habit.setGoal(request.getGoal().trim());
@@ -86,7 +86,7 @@ public class HabitServiceImpl implements HabitService {
         habit.setActive(true);
         habit.setDisplayOrder(nextDisplayOrder(user));
 
-        Habbit saved = habbitDao.save(habit);
+        Habit saved = habitDao.save(habit);
         return toResponseDto(saved, List.of());
     }
 
@@ -94,14 +94,14 @@ public class HabitServiceImpl implements HabitService {
     @Override
     @Transactional
     public HabitResponseDto updateHabit(String username, Long habitId, HabitUpdateRequestDto request) {
-        Habbit habit = getOwnedHabitOrThrow(username, habitId);
+        Habit habit = getOwnedHabitOrThrow(username, habitId);
 
         // Only overwrite fields that were actually sent - this is what
         // makes the same method work for both a full edit-form save AND
         // the quick active/inactive toggle, which only sends `active`.
         if (request.getName() != null) {
             String newName = request.getName().trim();
-            habbitDao.findByUserEntryAndNameIgnoreCase(habit.getUserEntry(), newName)
+            habitDao.findByUserEntryAndNameIgnoreCase(habit.getUserEntry(), newName)
                     .filter(other -> !other.getId().equals(habit.getId()))
                     .ifPresent(other -> {
                         throw new DuplicateHabitException("A habit named '" + newName + "' already exists.");
@@ -133,7 +133,7 @@ public class HabitServiceImpl implements HabitService {
             habit.setActive(request.getActive());
         }
 
-        Habbit saved = habbitDao.save(habit);
+        Habit saved = habitDao.save(habit);
         return toResponseDto(saved, List.of());
     }
 
@@ -141,34 +141,34 @@ public class HabitServiceImpl implements HabitService {
     @Override
     @Transactional
     public void deleteHabit(String username, Long habitId) {
-        Habbit habit = getOwnedHabitOrThrow(username, habitId);
+        Habit habit = getOwnedHabitOrThrow(username, habitId);
         // Entries are removed automatically by the entity's
-        // cascade = ALL, orphanRemoval = true mapping (see Habbit.entries).
-        habbitDao.delete(habit);
+        // cascade = ALL, orphanRemoval = true mapping (see Habit.entries).
+        habitDao.delete(habit);
     }
 
     /** {@inheritDoc} */
     @Override
     @Transactional
     public HabitResponseDto toggleEntry(String username, Long habitId, LocalDate date) {
-        Habbit habit = getOwnedHabitOrThrow(username, habitId);
+        Habit habit = getOwnedHabitOrThrow(username, habitId);
 
-        habbitEntryDao.findByHabbitAndDateBetween(habit, date, date).stream()
+        habitEntryDao.findByHabitAndDateBetween(habit, date, date).stream()
                 .findFirst()
                 .ifPresentOrElse(
-                        existing -> habbitEntryDao.delete(existing), // already completed -> un-complete it
+                        existing -> habitEntryDao.delete(existing), // already completed -> un-complete it
                         () -> {
-                            HabbitEntry entry = new HabbitEntry();
-                            entry.setHabbit(habit);
+                            HabitEntry entry = new HabitEntry();
+                            entry.setHabit(habit);
                             entry.setDate(date);
                             entry.setStatus(Status.COMPLETED);
-                            habbitEntryDao.save(entry);
+                            habitEntryDao.save(entry);
                         }
                 );
 
         YearMonth yearMonth = YearMonth.from(date);
-        List<Integer> completedDays = habbitEntryDao
-                .findByHabbitAndDateBetween(habit, yearMonth.atDay(1), yearMonth.atEndOfMonth())
+        List<Integer> completedDays = habitEntryDao
+                .findByHabitAndDateBetween(habit, yearMonth.atDay(1), yearMonth.atEndOfMonth())
                 .stream()
                 .map(entry -> entry.getDate().getDayOfMonth())
                 .sorted()
@@ -192,7 +192,7 @@ public class HabitServiceImpl implements HabitService {
      */
     @Override
     @Transactional
-    public List<HabitResponseDto> saveHabitsForMonth(String username, int year, int month, List<HabbitRequestDto> habits) {
+    public List<HabitResponseDto> saveHabitsForMonth(String username, int year, int month, List<HabitRequestDto> habits) {
         YearMonth yearMonth = resolveYearMonth(year, month);
         validateCompletedDaysAreInRange(habits, yearMonth);
 
@@ -208,8 +208,8 @@ public class HabitServiceImpl implements HabitService {
                 .map(dto -> dto.getName().trim().toLowerCase())
                 .collect(Collectors.toSet());
 
-        for (HabbitRequestDto dto : habits) {
-            Habbit habit = getOrCreateHabitWithDefaults(user, dto.getName().trim());
+        for (HabitRequestDto dto : habits) {
+            Habit habit = getOrCreateHabitWithDefaults(user, dto.getName().trim());
             replaceEntriesForMonth(habit, dto.getCompletedDays(), yearMonth, monthStart, monthEnd);
         }
 
@@ -226,10 +226,10 @@ public class HabitServiceImpl implements HabitService {
         LocalDate start = yearMonth.atDay(1);
         LocalDate end = yearMonth.atEndOfMonth();
 
-        return habbitDao.findByUserEntry(user).stream()
-                .sorted(Comparator.comparing(Habbit::getDisplayOrder))
+        return habitDao.findByUserEntry(user).stream()
+                .sorted(Comparator.comparing(Habit::getDisplayOrder))
                 .map(habit -> {
-                    List<Integer> completedDays = habbitEntryDao.findByHabbitAndDateBetween(habit, start, end)
+                    List<Integer> completedDays = habitEntryDao.findByHabitAndDateBetween(habit, start, end)
                             .stream()
                             .map(entry -> entry.getDate().getDayOfMonth())
                             .sorted()
@@ -239,8 +239,8 @@ public class HabitServiceImpl implements HabitService {
                 .toList();
     }
 
-    /** Maps a Habbit entity + its resolved completedDays into the DTO the frontend consumes. */
-    private HabitResponseDto toResponseDto(Habbit habit, List<Integer> completedDays) {
+    /** Maps a Habit entity + its resolved completedDays into the DTO the frontend consumes. */
+    private HabitResponseDto toResponseDto(Habit habit, List<Integer> completedDays) {
         return new HabitResponseDto(
                 habit.getId(),
                 habit.getName(),
@@ -265,8 +265,8 @@ public class HabitServiceImpl implements HabitService {
      * confirming to a caller whether a given id exists at all for
      * another user, which is a minor but real information leak.
      */
-    private Habbit getOwnedHabitOrThrow(String username, Long habitId) {
-        Habbit habit = habbitDao.findById(habitId)
+    private Habit getOwnedHabitOrThrow(String username, Long habitId) {
+        Habit habit = habitDao.findById(habitId)
                 .orElseThrow(() -> new ResourceNotFoundException("Habit " + habitId + " not found"));
 
         if (!habit.getUserEntry().getName().equalsIgnoreCase(username.trim())) {
@@ -277,8 +277,8 @@ public class HabitServiceImpl implements HabitService {
 
     /** The next free displayOrder for a user's habit list - new habits are appended to the end. */
     private int nextDisplayOrder(UserEntry user) {
-        return habbitDao.findByUserEntry(user).stream()
-                .mapToInt(Habbit::getDisplayOrder)
+        return habitDao.findByUserEntry(user).stream()
+                .mapToInt(Habit::getDisplayOrder)
                 .max()
                 .orElse(-1) + 1;
     }
@@ -292,22 +292,22 @@ public class HabitServiceImpl implements HabitService {
      * PUT endpoint - habits created through the real Add Habit form use
      * {@link #createHabit} instead, which sets every field from the form.
      */
-    private Habbit getOrCreateHabitWithDefaults(UserEntry user, String name) {
-        return habbitDao.findByUserEntryAndNameIgnoreCase(user, name)
+    private Habit getOrCreateHabitWithDefaults(UserEntry user, String name) {
+        return habitDao.findByUserEntryAndNameIgnoreCase(user, name)
                 .orElseGet(() -> {
-                    Habbit habbit = new Habbit();
-                    habbit.setName(name);
-                    habbit.setUserEntry(user);
-                    habbit.setGoal("Daily");
-                    habbit.setColor("#6c63ff");
-                    habbit.setIcon("bi-check2-circle");
-                    habbit.setCategory("Other");
-                    habbit.setFrequency("daily");
-                    habbit.setTargetType("checkbox");
-                    habbit.setDescription("");
-                    habbit.setActive(true);
-                    habbit.setDisplayOrder(nextDisplayOrder(user));
-                    return habbitDao.save(habbit);
+                    Habit habit = new Habit();
+                    habit.setName(name);
+                    habit.setUserEntry(user);
+                    habit.setGoal("Daily");
+                    habit.setColor("#6c63ff");
+                    habit.setIcon("bi-check2-circle");
+                    habit.setCategory("Other");
+                    habit.setFrequency("daily");
+                    habit.setTargetType("checkbox");
+                    habit.setDescription("");
+                    habit.setActive(true);
+                    habit.setDisplayOrder(nextDisplayOrder(user));
+                    return habitDao.save(habit);
                 });
     }
 
@@ -335,22 +335,22 @@ public class HabitServiceImpl implements HabitService {
      * "Save" button always represents the complete desired state for
      * that month, not an incremental change.
      */
-    private void replaceEntriesForMonth(Habbit habit, List<Integer> completedDays, YearMonth yearMonth,
-                                         LocalDate monthStart, LocalDate monthEnd) {
-        habbitEntryDao.deleteByHabbitAndDateBetween(habit, monthStart, monthEnd);
+    private void replaceEntriesForMonth(Habit habit, List<Integer> completedDays, YearMonth yearMonth,
+                                        LocalDate monthStart, LocalDate monthEnd) {
+        habitEntryDao.deleteByHabitAndDateBetween(habit, monthStart, monthEnd);
 
-        List<HabbitEntry> entries = completedDays.stream()
+        List<HabitEntry> entries = completedDays.stream()
                 .distinct() // defensive: ignore accidental duplicate day numbers from the client
                 .map(day -> {
-                    HabbitEntry entry = new HabbitEntry();
-                    entry.setHabbit(habit);
+                    HabitEntry entry = new HabitEntry();
+                    entry.setHabit(habit);
                     entry.setDate(yearMonth.atDay(day));
                     entry.setStatus(Status.COMPLETED);
                     return entry;
                 })
                 .toList();
 
-        habbitEntryDao.saveAll(entries);
+        habitEntryDao.saveAll(entries);
     }
 
     /**
@@ -363,9 +363,9 @@ public class HabitServiceImpl implements HabitService {
      */
     private void clearUnsubmittedHabitsForMonth(UserEntry user, Set<String> submittedNames,
                                                  LocalDate monthStart, LocalDate monthEnd) {
-        habbitDao.findByUserEntry(user).stream()
+        habitDao.findByUserEntry(user).stream()
                 .filter(habit -> !submittedNames.contains(habit.getName().trim().toLowerCase()))
-                .forEach(habit -> habbitEntryDao.deleteByHabbitAndDateBetween(habit, monthStart, monthEnd));
+                .forEach(habit -> habitEntryDao.deleteByHabitAndDateBetween(habit, monthStart, monthEnd));
     }
 
     /**
@@ -374,9 +374,9 @@ public class HabitServiceImpl implements HabitService {
      * validation rule Bean Validation annotations can't express on their
      * own since they don't have access to which month a value belongs to.
      */
-    private void validateCompletedDaysAreInRange(List<HabbitRequestDto> habits, YearMonth yearMonth) {
+    private void validateCompletedDaysAreInRange(List<HabitRequestDto> habits, YearMonth yearMonth) {
         int daysInMonth = yearMonth.lengthOfMonth();
-        for (HabbitRequestDto dto : habits) {
+        for (HabitRequestDto dto : habits) {
             boolean hasOutOfRangeDay = dto.getCompletedDays().stream().anyMatch(day -> day > daysInMonth);
             if (hasOutOfRangeDay) {
                 throw new InvalidHabitDataException(

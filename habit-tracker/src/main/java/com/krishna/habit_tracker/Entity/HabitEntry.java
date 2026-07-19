@@ -30,7 +30,7 @@ import java.time.LocalDate;
  * <p>
  * Currently only {@link Status#COMPLETED} entries are ever created - the
  * UI only offers a checkbox, so an "unchecked" day simply has no
- * HabbitEntry row at all, rather than an explicit MISSED one. The MISSED
+ * HabitEntry row at all, rather than an explicit MISSED one. The MISSED
  * status is kept in the enum for a future feature (e.g. explicitly
  * marking a day as skipped rather than just empty).
  */
@@ -39,30 +39,24 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @Table(
-        name = "habbit_entry",
-        // The database itself now guarantees a habit can only have ONE
-        // entry per date. This is the important fix: previously nothing
-        // stopped two rows existing for the same habit+date if application
-        // code ever had a bug - now the insert itself fails loudly instead
-        // of silently corrupting the data. A unique constraint like this
-        // also acts as an index, so lookups by (habbit, date) stay fast
-        // without needing a separate index definition.
-        uniqueConstraints = @UniqueConstraint(name = "uq_habbit_entry_habbit_date", columnNames = {"habbit_id", "date"})
+        name = "HABIT_ENTRY_DET_BASE",
+        uniqueConstraints = @UniqueConstraint(name = "UQ_HABIT_ENTRY_HABIT_DATE", columnNames = {"HABIT_ID", "DATE"})
 )
-public class HabbitEntry {
+public class HabitEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID")
     private Long id;
 
     @ManyToOne(optional = false)
-    @JoinColumn(name = "habbit_id", nullable = false)
-    private Habbit habbit;
+    @JoinColumn(name = "HABIT_ID", nullable = false)
+    private Habit habit;
 
-    @Column(nullable = false)
+    @Column(name = "DATE", nullable = false)
     private LocalDate date;
 
-    @Column(nullable = false)
+    @Column(name = "STATUS", nullable = false)
     @Enumerated(EnumType.STRING)
     private Status status;
 }

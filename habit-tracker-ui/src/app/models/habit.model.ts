@@ -91,4 +91,14 @@ export const HABIT_ICON_CHOICES: string[] = [
   'bi-pencil',
   'bi-music-note-beamed',
   'bi-emoji-smile',
+  'bi-alarm',              // Wake up / Routine
+  'bi-apple',              // Healthy eating
+  'bi-tree',               // Nature
+  'bi-lightbulb',          // Learning / Ideas
+  'bi-laptop',             // Coding / Work
+  'bi-camera',             // Photography
+  'bi-controller',         // Gaming
+  'bi-water',              // Hydration
+  'bi-journal-text',       // Journaling
+  'bi-lightning-charge',   // Energy / Workout
 ];
