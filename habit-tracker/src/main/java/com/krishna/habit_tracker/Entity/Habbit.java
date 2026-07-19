@@ -27,10 +27,19 @@ import java.util.List;
  * whether the habit was completed on a given day, which is tracked
  * separately by {@link HabbitEntry}.
  * <p>
- * Keeping the habit name persistent across months (rather than recreating
- * it every time the frontend grid is saved) means a user's habit list
- * stays consistent as they move between months, and their history isn't
- * lost when a month has no checked days for a habit.
+ * Column notes (why each one exists):
+ * - name/goal/color/icon/category/frequency/targetType/description: all
+ *   the presentation fields the Angular Habit Management UI lets a user
+ *   configure. These previously only existed on the frontend (in
+ *   localStorage) - moving them here is what makes a habit's color,
+ *   icon, etc. actually persist in the database instead of resetting on
+ *   every page load.
+ * - active: soft-disable flag. A habit can be turned off without losing
+ *   its history, which a hard delete would destroy.
+ * - displayOrder: lets a user manually reorder their habit list; sorted
+ *   ascending when read back.
+ * - userEntry: the owning foreign key - see the NOT NULL note below.
+ * - createdAt: when the habit was first created (see onCreate()).
  */
 @Entity
 @Getter
@@ -51,6 +60,37 @@ public class Habbit {
     @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false)
+    private String goal;
+
+    /** Hex color string, e.g. "#6c63ff" - stored exactly as the frontend's color picker produces it. */
+    @Column(nullable = false)
+    private String color;
+
+    /** Bootstrap Icons class name, e.g. "bi-droplet". */
+    @Column(nullable = false)
+    private String icon;
+
+    @Column(nullable = false)
+    private String category;
+
+    /** One of: daily, weekdays, weekends, custom. Kept as a plain String (validated at the DTO layer) rather than a Java enum, to avoid enum/JSON casing mismatches with the Angular string-literal union type. */
+    @Column(nullable = false)
+    private String frequency;
+
+    /** One of: checkbox, count, duration. See the {@code frequency} comment for why this is a String, not an enum. */
+    @Column(nullable = false)
+    private String targetType;
+
+    @Column(length = 500)
+    private String description;
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @Column(nullable = false)
+    private int displayOrder = 0;
+
     // A habit must always belong to a user, so the foreign key column is
     // marked NOT NULL - the database itself now rejects an orphaned habit,
     // rather than that being something only application code enforces.
@@ -61,8 +101,7 @@ public class Habbit {
     // The date this habit was first created. updatable = false means
     // Hibernate will never overwrite it on later saves, even if the
     // field somehow got reassigned in code - it's set once, at creation,
-    // by onCreate() below. Kept for future features like "% completed
-    // since this habit started".
+    // by onCreate() below.
     @Column(nullable = false, updatable = false)
     private LocalDate createdAt;
 

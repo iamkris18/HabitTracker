@@ -84,6 +84,22 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Handles {@link DuplicateHabitException} - trying to create/rename a
+     * habit to a name that already exists for that user.
+     */
+    @ExceptionHandler(DuplicateHabitException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateHabit(DuplicateHabitException ex) {
+        ErrorResponse body = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                "Duplicate Habit",
+                ex.getMessage(),
+                List.of()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    /**
      * Handles {@link ResourceNotFoundException}, returning a 404 so the
      * frontend can distinguish "nothing there yet" from a real error.
      */
