@@ -1,19 +1,124 @@
-<div class="LoginForm">
-    @if(errorMessage){
-        <div>Authtencation failed. Please Check</div>
-    }
-    <div>
-        <label>User Name</label>
-        <input type="text" name="username"  [(ngModel)] = "username"/> 
+<div class="min-vh-100 d-flex align-items-center justify-content-center login-page-bg px-3 py-5">
+  <div class="w-100" style="max-width: 440px">
+    <!-- Brand -->
+    <div class="text-center mb-4">
+      <a routerLink="/" class="text-decoration-none d-inline-flex align-items-center gap-2">
+        <span
+          class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
+          style="width: 40px; height: 40px"
+        >
+          <i class="bi bi-check2-circle fs-5"></i>
+        </span>
+        <span class="fw-bold fs-4 text-dark">Habitly</span>
+      </a>
     </div>
 
-    <div>
-        <label>Password</label>
-        <input type="text" name="password"  [(ngModel)] = "password"/> 
+    <div class="card border-0 shadow rounded-4">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">Welcome back</h1>
+        <p class="text-secondary mb-4">Log in to keep your streak going.</p>
+
+        <!-- Login failed -->
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert" *ngIf="errorMessage()">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+
+        <!-- Forgot-password placeholder notice -->
+        <div class="alert alert-info d-flex align-items-center gap-2 py-2" role="alert" *ngIf="showForgotPasswordNotice()">
+          <i class="bi bi-info-circle-fill"></i>
+          <span>Password reset isn't available yet - check back soon!</span>
+        </div>
+
+        <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" novalidate>
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label fw-medium">Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                class="form-control"
+                placeholder="you@example.com"
+                [(ngModel)]="email"
+                #emailField="ngModel"
+                required
+                pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                [class.is-invalid]="emailField.invalid && emailField.touched"
+                [disabled]="isLoading()"
+              />
+              <div class="invalid-feedback" *ngIf="emailField.errors?.['required'] && emailField.touched">
+                Email is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="emailField.errors?.['pattern'] && emailField.touched">
+                Enter a valid email address.
+              </div>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-2">
+            <label for="password" class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                class="form-control"
+                placeholder="Enter your password"
+                [(ngModel)]="password"
+                #passwordField="ngModel"
+                required
+                minlength="6"
+                [class.is-invalid]="passwordField.invalid && passwordField.touched"
+                [disabled]="isLoading()"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                tabindex="-1"
+              >
+                <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+              </button>
+              <div class="invalid-feedback" *ngIf="passwordField.errors?.['required'] && passwordField.touched">
+                Password is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="passwordField.errors?.['minlength'] && passwordField.touched">
+                Password must be at least 6 characters.
+              </div>
+            </div>
+          </div>
+
+          <!-- Remember me / Forgot password -->
+          <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+            <div class="form-check">
+              <input type="checkbox" class="form-check-input" id="rememberMe" name="rememberMe" [(ngModel)]="rememberMe" />
+              <label class="form-check-label small" for="rememberMe">Remember me</label>
+            </div>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" (click)="onForgotPassword()">
+              Forgot password?
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-medium" [disabled]="isLoading()">
+            <span *ngIf="isLoading()" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            {{ isLoading() ? 'Logging in...' : 'Login' }}
+          </button>
+        </form>
+
+        <p class="text-center text-secondary small mt-4 mb-0">
+          Demo account: <code>krishna&#64;habitly.app</code> / <code>Test&#64;123</code>
+        </p>
+      </div>
     </div>
 
-    <div>
-        <button type="button" name="Login" (click)="login()">Login</button>
-    </div>
+    <p class="text-center text-secondary small mt-4">
+      New here? <a routerLink="/" class="text-decoration-none">Back to home</a>
+    </p>
+  </div>
 </div>
-      

@@ -1,0 +1,10 @@
+.login-page-bg {
+  background: radial-gradient(circle at top left, #f3f1ff 0%, #ffffff 55%, #eef6ff 100%);
+}
+
+/* Bootstrap's default focus ring is blue; align it with the brand color
+   for inputs inside this form specifically. */
+.form-control:focus {
+  border-color: #6c63ff;
+  box-shadow: 0 0 0 0.2rem rgba(108, 99, 255, 0.2);
+}

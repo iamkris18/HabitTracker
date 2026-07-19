@@ -1,0 +1,4 @@
+.toast-stack {
+  z-index: 1080;
+  max-width: 320px;
+}

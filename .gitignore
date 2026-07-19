@@ -8,11 +8,8 @@
 # dependencies
 /node_modules
 
-.angular/
-node_modules/
-dist/
-coverage/
 
+.gitignore
 # IDEs and editors
 /.idea
 .project

@@ -1,8 +1,76 @@
 /* You can add global styles to this file, and also import other style files */
-/* label, input,button{
-    margin:10px;
-    padding:5px;
-} */
-footer{
-    bottom: 0;
-} 
+
+/* =========================================================================
+   Habitly theme overrides
+   -------------------------------------------------------------------------
+   Bootstrap is loaded pre-compiled (bootstrap.min.css), so we can't change
+   its Sass $primary variable directly. Instead, Bootstrap 5.3 exposes its
+   colors as CSS custom properties at runtime - overriding them here
+   re-skins every btn-primary / text-primary / bg-primary / border-primary
+   utility across the ENTIRE app to our purple brand color, with no need to
+   touch individual component CSS files.
+   ========================================================================= */
+:root {
+  --bs-primary: #6c63ff;
+  --bs-primary-rgb: 108, 99, 255;
+  --bs-body-font-family: 'Inter', 'Roboto', sans-serif;
+}
+
+body {
+  font-family: var(--bs-body-font-family);
+  background-color: #f8f7ff;
+}
+
+/* .btn-primary computes its hover/active shades at Sass build time, so
+   overriding --bs-primary alone doesn't change them - Bootstrap 5.3 also
+   exposes these as component-scoped variables, which we override here. */
+.btn-primary {
+  --bs-btn-bg: #6c63ff;
+  --bs-btn-border-color: #6c63ff;
+  --bs-btn-hover-bg: #5a52e0;
+  --bs-btn-hover-border-color: #5a52e0;
+  --bs-btn-active-bg: #4c45c9;
+  --bs-btn-active-border-color: #4c45c9;
+  --bs-btn-focus-shadow-rgb: 108, 99, 255;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #6c63ff;
+  --bs-btn-border-color: #6c63ff;
+  --bs-btn-hover-bg: #6c63ff;
+  --bs-btn-hover-border-color: #6c63ff;
+  --bs-btn-active-bg: #5a52e0;
+  --bs-btn-active-border-color: #5a52e0;
+  --bs-btn-focus-shadow-rgb: 108, 99, 255;
+}
+
+/* Generic hover-lift utility, reused across cards on every page rather
+   than redefining the same transition in each component's CSS file. */
+.hover-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.hover-lift:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 1rem 2rem rgba(108, 99, 255, 0.15) !important;
+}
+
+/* Used on the main content column next to the sidebar on Dashboard and
+   Habits. Bootstrap does NOT ship a "min-w-0" utility (that's a
+   Tailwind-ism) - a flex item's default min-width is `auto`, meaning it
+   refuses to shrink below its content's natural width. Since the habit
+   table inside this column can be wider than the viewport, without this
+   rule the whole page (not just the table) gets pushed wider than the
+   screen, forcing the ENTIRE layout to scroll/shrink oddly at normal
+   zoom levels - only "looking right" at 50% zoom, where everything is
+   rendered at half size and happens to fit. Setting min-width: 0 lets
+   this column shrink to the available space, so Bootstrap's own
+   .table-responsive can do its job and scroll ONLY the table
+   horizontally, not the whole page.
+   Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Mastering_wrapping_of_flex_and_grid_items */
+.main-content-col {
+  min-width: 0;
+}
+
+footer {
+  bottom: 0;
+}
