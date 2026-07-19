@@ -2,11 +2,7 @@ package com.krishna.habit_tracker.dao;
 
 import com.krishna.habit_tracker.Entity.Habbit;
 import com.krishna.habit_tracker.Entity.HabbitEntry;
-import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -42,11 +38,4 @@ public interface HabbitEntryDao extends JpaRepository<HabbitEntry, Long> {
      * @param end the last date to include
      */
     void deleteByHabbitAndDateBetween(Habbit habbit, LocalDate start, LocalDate end);
-
-
-
-    @Transactional
-    @Modifying
-    @Query("DELETE FROM HabbitEntry h WHERE h.id = :id")
-    void deleteByHabbitId(@Param("id") Long id);
 }
