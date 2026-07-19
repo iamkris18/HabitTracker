@@ -11,7 +11,7 @@ import java.util.List;
  * habit rows the user currently has filled in.
  * <p>
  * This wraps the list in an object (rather than accepting a bare JSON
- * array as {@code @RequestBody List<HabbitRequestDto>}) so that Spring
+ * array as {@code @RequestBody List<HabitRequestDto>}) so that Spring
  * reliably validates every item inside the list. Bean Validation does
  * not consistently cascade into elements of a top-level list parameter,
  * but it does cascade into a {@code @Valid} field on a wrapper object -
@@ -22,5 +22,5 @@ public class HabitSaveRequestDto {
 
     @NotNull
     @Valid
-    private List<HabbitRequestDto> habits;
+    private List<HabitRequestDto> habits;
 }

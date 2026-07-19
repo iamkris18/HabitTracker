@@ -40,7 +40,7 @@ import java.util.List;
 @RequestMapping("/api/habits")
 @Validated
 @RequiredArgsConstructor
-public class HabbitController {
+public class HabitController {
 
     private final HabitService habitService;
 

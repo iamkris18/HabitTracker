@@ -48,32 +48,28 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @Table(
-        name = "user_entry",
+        name = "USER_ENTRY_DET_BASE",
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = "name"),
-                @UniqueConstraint(columnNames = "email")
+                @UniqueConstraint(columnNames = "NAME"),
+                @UniqueConstraint(columnNames = "EMAIL")
         }
 )
 public class UserEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID")
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "NAME", nullable = false, unique = true)
     private String name;
 
-    @Column(unique = true)
+    @Column(name = "EMAIL", unique = true)
     private String email;
 
+    @Column(name = "PASSWORD")
     private String password;
 
-    // mappedBy = "userEntry" means Habbit.userEntry is the owning side -
-    // this collection is a read-only view from the "one" side, it doesn't
-    // create a new column here. cascade = ALL + orphanRemoval = true means
-    // deleting a user automatically deletes all of their habits (which in
-    // turn, via Habbit's own cascade, deletes all of THEIR entries too) -
-    // so removing a user never leaves orphaned data behind.
     @OneToMany(mappedBy = "userEntry", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Habbit> habits = new ArrayList<>();
+    private List<Habit> habits = new ArrayList<>();
 }

@@ -20,7 +20,7 @@ import java.util.List;
  * needs the month/year, so it happens in the service layer instead.
  */
 @Data
-public class HabbitRequestDto {
+public class HabitRequestDto {
 
     @NotBlank(message = "Habit name must not be blank")
     private String name;

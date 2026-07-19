@@ -22,10 +22,10 @@ import java.util.List;
 
 /**
  * Represents a single habit definition owned by a user, e.g. "Exercise"
- * or "Reading". A Habbit itself is NOT tied to a specific month or year -
+ * or "Reading". A HABIT itself is NOT tied to a specific month or year -
  * it is a durable, reusable definition. What IS specific to a month is
  * whether the habit was completed on a given day, which is tracked
- * separately by {@link HabbitEntry}.
+ * separately by {@link HabitEntry}.
  * <p>
  * Column notes (why each one exists):
  * - name/goal/color/icon/category/frequency/targetType/description: all
@@ -45,75 +45,69 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-@Table(
-        name = "habbit",
-        // Speeds up HabbitDao#findByUserEntry, which runs on every request
-        // (loading a user's habit list is the first step of every save/read).
-        indexes = @Index(name = "idx_habbit_user_entry", columnList = "user_entry_id")
+@Table(name = "HABIT_DET_BASE", indexes = @Index(name = "IDX_HABIT_USER_ENTRY", columnList = "USER_ENTRY_ID")
 )
-public class Habbit {
+public class Habit {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(name = "NAME", nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column(name = "GOAL", nullable = false)
     private String goal;
 
-    /** Hex color string, e.g. "#6c63ff" - stored exactly as the frontend's color picker produces it. */
-    @Column(nullable = false)
+    @Column(name = "COLOR", nullable = false)
     private String color;
 
-    /** Bootstrap Icons class name, e.g. "bi-droplet". */
-    @Column(nullable = false)
+    @Column(name = "ICON", nullable = false)
     private String icon;
 
-    @Column(nullable = false)
+    @Column(name = "CATEGORY", nullable = false)
     private String category;
 
-    /** One of: daily, weekdays, weekends, custom. Kept as a plain String (validated at the DTO layer) rather than a Java enum, to avoid enum/JSON casing mismatches with the Angular string-literal union type. */
-    @Column(nullable = false)
+    @Column(name = "FREQUENCY", nullable = false)
     private String frequency;
 
-    /** One of: checkbox, count, duration. See the {@code frequency} comment for why this is a String, not an enum. */
-    @Column(nullable = false)
+    @Column(name = "TARGET_TYPE", nullable = false)
     private String targetType;
 
-    @Column(length = 500)
+    @Column(name = "DESCRIPTION", length = 500)
     private String description;
 
-    @Column(nullable = false)
+    @Column(name = "ACTIVE", nullable = false)
     private boolean active = true;
 
-    @Column(nullable = false)
+    @Column(name = "DISPLAY_ORDER", nullable = false)
     private int displayOrder = 0;
 
     // A habit must always belong to a user, so the foreign key column is
     // marked NOT NULL - the database itself now rejects an orphaned habit,
     // rather than that being something only application code enforces.
     @ManyToOne(optional = false)
-    @JoinColumn(name = "user_entry_id", nullable = false)
+    @JoinColumn(name = "USER_ENTRY_ID", nullable = false)
     private UserEntry userEntry;
 
     // The date this habit was first created. updatable = false means
     // Hibernate will never overwrite it on later saves, even if the
     // field somehow got reassigned in code - it's set once, at creation,
     // by onCreate() below.
-    @Column(nullable = false, updatable = false)
+    @Column(name = "CREATED_AT", nullable = false, updatable = false)
     private LocalDate createdAt;
 
-    // mappedBy = "habbit" means HabitEntry.habbit (a @ManyToOne) is the
+
+    // mappedBy = "HABIT" means HabitEntry.HABIT (a @ManyToOne) is the
     // owning side of this relationship - this collection is just a
     // convenient read-only view from the "one" side, it doesn't add a
     // new foreign key column. cascade = ALL + orphanRemoval = true means
-    // deleting a Habbit automatically deletes all of its HabitEntry rows
+    // deleting a HABIT automatically deletes all of its HabitEntry rows
     // too, so we never end up with entries pointing at a habit that no
     // longer exists.
-    @OneToMany(mappedBy = "habbit", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<HabbitEntry> entries = new ArrayList<>();
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HabitEntry> entries = new ArrayList<>();
 
     /**
      * Stamps {@code createdAt} with today's date the first time this
