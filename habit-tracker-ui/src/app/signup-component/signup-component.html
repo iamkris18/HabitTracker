@@ -1,0 +1,127 @@
+<div class="min-vh-100 d-flex align-items-center justify-content-center signup-page-bg px-3 py-5">
+  <div class="w-100" style="max-width: 440px">
+    <!-- Brand -->
+    <div class="text-center mb-4">
+      <a routerLink="/" class="text-decoration-none d-inline-flex align-items-center gap-2">
+        <span
+          class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
+          style="width: 40px; height: 40px"
+        >
+          <i class="bi bi-check2-circle fs-5"></i>
+        </span>
+        <span class="fw-bold fs-4 text-dark">Habitly</span>
+      </a>
+    </div>
+
+    <div class="card border-0 shadow rounded-4">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h3 fw-bold mb-1">Create your account</h1>
+        <p class="text-secondary mb-4">Start building better habits today.</p>
+
+        <!-- Signup failed -->
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2" role="alert" *ngIf="errorMessage()">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>{{ errorMessage() }}</span>
+        </div>
+
+        <form #signupForm="ngForm" (ngSubmit)="onSubmit(signupForm)" novalidate>
+          <!-- Email -->
+          <div class="mb-3">
+            <label for="email" class="form-label fw-medium">Email</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-envelope"></i></span>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                class="form-control"
+                placeholder="you@example.com"
+                [(ngModel)]="email"
+                #emailField="ngModel"
+                required
+                pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                [class.is-invalid]="emailField.invalid && emailField.touched"
+                [disabled]="isLoading()"
+              />
+              <div class="invalid-feedback" *ngIf="emailField.errors?.['required'] && emailField.touched">
+                Email is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="emailField.errors?.['pattern'] && emailField.touched">
+                Enter a valid email address.
+              </div>
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="mb-3">
+            <label for="password" class="form-label fw-medium">Password</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white"><i class="bi bi-lock"></i></span>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                name="password"
+                class="form-control"
+                placeholder="At least 6 characters"
+                [(ngModel)]="password"
+                #passwordField="ngModel"
+                required
+                minlength="6"
+                [class.is-invalid]="passwordField.invalid && passwordField.touched"
+                [disabled]="isLoading()"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+                tabindex="-1"
+              >
+                <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+              </button>
+              <div class="invalid-feedback" *ngIf="passwordField.errors?.['required'] && passwordField.touched">
+                Password is required.
+              </div>
+              <div class="invalid-feedback" *ngIf="passwordField.errors?.['minlength'] && passwordField.touched">
+                Password must be at least 6 characters.
+              </div>
+            </div>
+          </div>
+
+          <!-- Confirm password -->
+          <div class="mb-4">
+            <label for="confirmPassword" class="form-label fw-medium">Confirm password</label>
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              id="confirmPassword"
+              name="confirmPassword"
+              class="form-control"
+              placeholder="Re-enter your password"
+              [(ngModel)]="confirmPassword"
+              #confirmPasswordField="ngModel"
+              required
+              [class.is-invalid]="confirmPasswordField.touched && confirmPassword !== password"
+              [disabled]="isLoading()"
+            />
+            <div class="invalid-feedback" *ngIf="confirmPasswordField.touched && confirmPassword !== password">
+              Passwords do not match.
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-medium" [disabled]="isLoading()">
+            <span *ngIf="isLoading()" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            {{ isLoading() ? 'Creating account...' : 'Create account' }}
+          </button>
+        </form>
+
+        <p class="text-center text-secondary small mt-4 mb-0">
+          Already have an account? <a routerLink="/login" class="text-decoration-none">Log in</a>
+        </p>
+      </div>
+    </div>
+
+    <p class="text-center text-secondary small mt-4">
+      <a routerLink="/" class="text-decoration-none">Back to home</a>
+    </p>
+  </div>
+</div>

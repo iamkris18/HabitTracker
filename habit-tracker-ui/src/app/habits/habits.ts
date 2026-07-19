@@ -106,8 +106,6 @@ export class Habits {
       .filter((h) => !term || h.name.toLowerCase().includes(term) || h.category.toLowerCase().includes(term))
       .sort((a, b) => a.displayOrder - b.displayOrder);
 
-      console.log(this.habits());
-
     return list.map((habit) => this.toCardViewModel(habit));
   }
 
@@ -245,15 +243,11 @@ export class Habits {
     this.habitStorage
       .getEntriesForMonth(this.authService.userId(), today.getFullYear(), today.getMonth() + 1)
       .subscribe({
-        next: (entries) => {
-          this.monthEntries.set(entries)
-          
-        },
+        next: (entries) => this.monthEntries.set(entries),
         // Non-fatal: the page still works without this-month mini-stats,
         // they'll just show as 0% / no streak until the next successful load.
         error: (err) => console.error("Couldn't load this month's completions", err),
       });
-
   }
 
   /**

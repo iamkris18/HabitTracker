@@ -24,4 +24,14 @@ public interface UserEntryDao extends JpaRepository<UserEntry, Long> {
      * @return the matching user, or an empty Optional if none exists yet
      */
     Optional<UserEntry> findByName(String name);
+
+    /**
+     * Finds a user by their email - this is how login and signup's
+     * duplicate-email check both work, since email (not the free-text
+     * "name" used by the habit endpoints) is the real login identity.
+     *
+     * @param email the email to search for
+     * @return the matching user, or an empty Optional if no account uses that email
+     */
+    Optional<UserEntry> findByEmail(String email);
 }
