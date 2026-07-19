@@ -1,5 +1,161 @@
-<p>welcome {{username}}</p>
-<button (click)="callHelloWorld()">Call Hello world</button>
-<div class="name">
-        <p>{{dummyText()}}</p>
-</div>
+<!-- ============================== NAVBAR ============================== -->
+<nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top py-3">
+  <div class="container-fluid px-4 px-lg-5">
+    <a class="navbar-brand fw-bold fs-4 text-dark d-flex align-items-center gap-2" routerLink="/">
+      <span
+        class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
+        style="width: 36px; height: 36px"
+      >
+        <i class="bi bi-check2-circle"></i>
+      </span>
+      Habitly
+    </a>
+    <div class="d-flex gap-2">
+      <a routerLink="/login" class="btn btn-outline-primary rounded-pill px-3 px-md-4">Login</a>
+      <a routerLink="/login" class="btn btn-primary rounded-pill px-3 px-md-4">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================== HERO ============================== -->
+<section class="hero-gradient-bg position-relative overflow-hidden">
+  <div class="container-fluid px-4 px-lg-5 py-5">
+    <div class="row align-items-center py-5">
+      <!-- Hero copy -->
+      <div class="col-lg-6 text-center text-lg-start">
+        <span class="badge rounded-pill bg-white text-primary px-3 py-2 mb-3 shadow-sm">
+          <i class="bi bi-stars me-1"></i> Build better, one day at a time
+        </span>
+        <h1 class="display-4 fw-bold mb-3">Welcome to Habitly <span class="d-inline-block">👋</span></h1>
+        <p class="fs-5 text-secondary mb-4">
+          Build better habits. <br class="d-none d-lg-block" />
+          Become a better version of yourself.
+        </p>
+        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start">
+          <a routerLink="/login" class="btn btn-primary btn-lg rounded-pill px-4 shadow">
+            <i class="bi bi-rocket-takeoff me-2"></i>Get Started
+          </a>
+          <a routerLink="/login" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+          </a>
+        </div>
+
+        <!-- Small feature badges under the CTAs -->
+        <div class="d-flex flex-wrap gap-2 mt-4 justify-content-center justify-content-lg-start">
+          <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+            <i class="bi bi-fire text-warning me-1"></i>Streaks
+          </span>
+          <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+            <i class="bi bi-bar-chart-line text-success me-1"></i>Statistics
+          </span>
+          <span class="badge rounded-pill bg-white text-dark border px-3 py-2">
+            <i class="bi bi-calendar3 text-info me-1"></i>Calendar
+          </span>
+        </div>
+      </div>
+
+      <!-- Hero illustration: a simple original SVG (checklist card in a soft
+           blob), not a copied asset - kept lightweight and dependency-free -->
+      <div class="col-lg-6 d-flex justify-content-center mt-5 mt-lg-0">
+        <svg viewBox="0 0 400 340" class="hero-illustration" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="200" cy="180" rx="180" ry="150" fill="#efeeff" />
+          <rect x="90" y="70" width="220" height="220" rx="24" fill="#ffffff" class="hero-card-shadow" />
+          <rect x="90" y="70" width="220" height="56" rx="24" fill="#6c63ff" />
+          <circle cx="118" cy="98" r="8" fill="#ffffff" opacity="0.6" />
+          <rect x="140" y="92" width="120" height="12" rx="6" fill="#ffffff" opacity="0.8" />
+          <g class="hero-check-row">
+            <circle cx="118" cy="158" r="12" fill="#e9f9ef" stroke="#28a745" stroke-width="2" />
+            <path d="M112 158l4 4 8-8" stroke="#28a745" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="142" y="151" width="130" height="14" rx="7" fill="#f1f0ff" />
+          </g>
+          <g class="hero-check-row">
+            <circle cx="118" cy="198" r="12" fill="#e9f9ef" stroke="#28a745" stroke-width="2" />
+            <path d="M112 198l4 4 8-8" stroke="#28a745" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="142" y="191" width="100" height="14" rx="7" fill="#f1f0ff" />
+          </g>
+          <g class="hero-check-row">
+            <circle cx="118" cy="238" r="12" fill="#fff4e5" stroke="#ffb020" stroke-width="2" />
+            <rect x="142" y="231" width="115" height="14" rx="7" fill="#f1f0ff" />
+          </g>
+          <circle cx="320" cy="90" r="10" fill="#6c63ff" opacity="0.5" class="hero-floating-dot" />
+          <circle cx="70" cy="260" r="14" fill="#ffb020" opacity="0.4" class="hero-floating-dot" />
+          <circle cx="340" cy="240" r="8" fill="#28a745" opacity="0.5" class="hero-floating-dot" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FEATURES ============================== -->
+<section class="py-5">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Everything you need to stay consistent</h2>
+      <p class="text-secondary">A focused toolkit, without the clutter.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-sm-6 col-lg-4" *ngFor="let feature of features">
+        <app-feature-card
+          [icon]="feature.icon"
+          [title]="feature.title"
+          [description]="feature.description"
+          [accent]="feature.accent"
+        ></app-feature-card>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== WHY HABITLY (TIMELINE) ============================== -->
+<section class="py-5 bg-white">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Why Habitly</h2>
+      <p class="text-secondary">A simple loop that compounds into real change.</p>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="timeline">
+          <div class="timeline-item d-flex" *ngFor="let step of timelineSteps; let last = last">
+            <div class="timeline-marker-col d-flex flex-column align-items-center me-4">
+              <div
+                class="timeline-marker rounded-circle bg-primary text-white d-flex align-items-center justify-content-center flex-shrink-0"
+              >
+                <i class="bi fs-5" [class]="step.icon"></i>
+              </div>
+              <div class="timeline-connector flex-grow-1" *ngIf="!last"></div>
+            </div>
+            <div class="pb-5">
+              <h5 class="fw-semibold mb-1">{{ step.title }}</h5>
+              <p class="text-secondary mb-0">{{ step.description }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== FOOTER ============================== -->
+<footer class="border-top py-4 bg-white">
+  <div class="container-fluid px-4 px-lg-5">
+    <div class="row align-items-center gy-3">
+      <div class="col-md-6 d-flex align-items-center gap-2">
+        <span
+          class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
+          style="width: 28px; height: 28px"
+        >
+          <i class="bi bi-check2-circle small"></i>
+        </span>
+        <span class="fw-semibold">Habitly</span>
+        <span class="text-secondary small ms-2">&copy; 2026. Build better, every day.</span>
+      </div>
+      <div class="col-md-6 d-flex justify-content-md-end gap-3">
+        <a href="#" class="text-secondary" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+        <a href="https://www.instagram.com/iam_._krishna/" class="text-secondary" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+        <a href="https://github.com/iamkris18" class="text-secondary" aria-label="GitHub"><i class="bi bi-github"></i></a>
+      </div>
+    </div>
+  </div>
+</footer>

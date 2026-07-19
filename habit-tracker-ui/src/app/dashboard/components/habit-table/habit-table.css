@@ -1,0 +1,78 @@
+.habit-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.habit-table th,
+.habit-table td {
+  border-bottom: 1px solid #eef0f3;
+  white-space: nowrap;
+}
+
+/* Bootstrap doesn't offer sticky table columns out of the box, so this
+   is one of the few places custom CSS is genuinely required: the habit
+   name and goal columns stay visible while the day columns scroll
+   horizontally underneath them. */
+.sticky-col {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 180px;
+}
+.sticky-col-2 {
+  position: sticky;
+  left: 180px;
+  z-index: 2;
+  min-width: 110px;
+}
+
+.stat-col {
+  min-width: 90px;
+}
+
+.day-col {
+  min-width: 52px;
+}
+
+.today-col {
+  box-shadow: inset 0 0 0 1px #6c63ff;
+}
+
+.habit-icon-badge {
+  width: 32px;
+  height: 32px;
+  font-size: 0.85rem;
+}
+
+.day-toggle {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.day-toggle:hover {
+  transform: scale(1.1);
+}
+
+.day-toggle:active {
+  transform: scale(0.9);
+}
+
+.day-toggle.completed {
+  animation: togglePop 0.2s ease;
+}
+
+@keyframes togglePop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

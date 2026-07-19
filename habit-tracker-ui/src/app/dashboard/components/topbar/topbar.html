@@ -1,0 +1,64 @@
+<header class="topbar bg-white border-bottom px-3 px-md-4 py-3 d-flex align-items-center justify-content-between flex-wrap gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <button
+      type="button"
+      class="btn btn-light rounded-circle d-lg-none"
+      (click)="toggleSidebar.emit()"
+      aria-label="Open menu"
+    >
+      <i class="bi bi-list fs-5"></i>
+    </button>
+    <div>
+      <h1 class="h5 fw-bold mb-0">Hello, {{ username }} <span class="d-inline-block">👋</span></h1>
+      <p class="text-secondary small mb-0 d-none d-sm-block">Stay consistent, see the change.</p>
+    </div>
+  </div>
+
+  <div class="d-flex align-items-center gap-2 gap-md-3">
+    <!-- Month selector -->
+    <div class="d-flex align-items-center gap-1 bg-light rounded-pill px-2 py-1" *ngIf="showMonthSelector">
+      <button
+        type="button"
+        class="btn btn-sm btn-white rounded-circle"
+        (click)="previousMonth.emit()"
+        aria-label="Previous month"
+      >
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <span class="fw-medium small px-2 d-flex align-items-center gap-1">
+        <i class="bi bi-calendar3 text-primary"></i>
+        {{ monthLabel }}
+      </span>
+      <button type="button" class="btn btn-sm btn-white rounded-circle" (click)="nextMonth.emit()" aria-label="Next month">
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+
+    <!-- Profile dropdown (Angular-driven, not Bootstrap JS) -->
+    <div class="position-relative">
+      <button
+        type="button"
+        class="btn btn-light rounded-circle p-0 d-flex align-items-center justify-content-center avatar-btn"
+        (click)="toggleProfileMenu()"
+        [attr.aria-expanded]="isProfileMenuOpen"
+        aria-label="Open profile menu"
+      >
+        <span class="fw-semibold text-primary">{{ avatarInitial }}</span>
+      </button>
+
+      <ng-container *ngIf="isProfileMenuOpen">
+        <div class="profile-menu-backdrop" (click)="closeProfileMenu()"></div>
+        <div class="profile-menu card border-0 shadow rounded-4 position-absolute end-0 mt-2">
+          <div class="card-body p-2">
+            <div class="px-2 py-2 border-bottom mb-1">
+              <p class="fw-medium mb-0 small">{{ username }}</p>
+            </div>
+            <button type="button" class="btn btn-sm w-100 text-start d-flex align-items-center gap-2" (click)="onLogoutClick()">
+              <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</header>

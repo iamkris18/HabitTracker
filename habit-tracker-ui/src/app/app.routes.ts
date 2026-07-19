@@ -4,11 +4,14 @@ import { WelcomeComponent } from './welcome-component/welcome-component';
 import { ErrorComponent } from './error-component/error-component';
 import { HabitTracker } from './habit-tracker/habit-tracker';
 import { LogoutComponent } from './logout-component/logout-component';
+import { Dashboard } from './dashboard/dashboard';
+import { Habits } from './habits/habits';
 
 export const routes: Routes = [
-    { path:'',component: LoginComponent },
+    { path:'',component: WelcomeComponent },
     { path:'login',component: LoginComponent },
-    { path:'welcome/:username',component: WelcomeComponent },
+    { path:'dashboard',component: Dashboard },
+    { path:'habits',component: Habits },
     { path:'habit-tracker/:username',component:HabitTracker},
     { path:'logout',component:LogoutComponent},
     { path:'**',component: ErrorComponent }

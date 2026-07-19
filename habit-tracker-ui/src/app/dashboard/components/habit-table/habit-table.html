@@ -1,0 +1,93 @@
+<!-- Empty state: shown instead of the grid when there are no habits at all -->
+<div class="text-center py-5" *ngIf="habits.length === 0">
+  <i class="bi bi-clipboard-check display-1 text-primary opacity-25"></i>
+  <h5 class="fw-semibold mt-3">No habits yet</h5>
+  <p class="text-secondary mb-3">Create your first habit to start building your streak.</p>
+  <button type="button" class="btn btn-primary rounded-pill px-4" routerLink="/habits">
+    <i class="bi bi-plus-lg me-1"></i>Add a habit
+  </button>
+</div>
+
+<div class="table-responsive" *ngIf="habits.length > 0">
+  <table class="table align-middle habit-table mb-0">
+    <thead>
+      <tr>
+        <th class="habit-col sticky-col bg-white">Habit</th>
+        <th class="goal-col sticky-col-2 bg-white">Goal</th>
+        <th class="stat-col text-center bg-white">Streak</th>
+        <th class="stat-col text-center bg-white">Progress</th>
+        <th
+          *ngFor="let col of dayColumns"
+          class="text-center day-col"
+          [class.bg-light]="col.isWeekend"
+          [class.today-col]="col.isToday"
+        >
+          <div class="small text-secondary">{{ col.day }}</div>
+          <div class="small fw-medium" [class.text-primary]="col.isToday">{{ col.weekdayLabel }}</div>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let habit of habits">
+        <!-- habit.color is a user-picked hex value (e.g. "#6c63ff"), not a
+             Bootstrap keyword like "primary" - so it must be applied via
+             [style.*] bindings, never concatenated into a bg-/text- class
+             name (that produced an invalid, silently-ignored class before). -->
+        <td class="habit-col sticky-col bg-white">
+          <div class="d-flex align-items-center gap-2">
+            <span
+              class="habit-icon-badge rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0"
+              [style.backgroundColor]="habit.color + '22'"
+              [style.color]="habit.color"
+            >
+              <i class="bi" [class]="habit.icon"></i>
+            </span>
+            <span class="fw-medium">{{ habit.name }}</span>
+          </div>
+        </td>
+        <td class="goal-col sticky-col-2 bg-white">
+          <span class="badge bg-light text-secondary border fw-normal">{{ habit.goal }}</span>
+        </td>
+        <td class="stat-col text-center">
+          <span class="badge rounded-pill bg-warning-subtle text-warning" *ngIf="habit.currentStreak > 0">
+            <i class="bi bi-fire"></i> {{ habit.currentStreak }}
+          </span>
+          <span class="text-secondary small" *ngIf="habit.currentStreak === 0">-</span>
+        </td>
+        <td class="stat-col text-center">
+          <span
+            class="badge rounded-pill"
+            [class.bg-success-subtle]="habit.completionPercentage >= 70"
+            [class.text-success]="habit.completionPercentage >= 70"
+            [class.bg-warning-subtle]="habit.completionPercentage >= 40 && habit.completionPercentage < 70"
+            [class.text-warning]="habit.completionPercentage >= 40 && habit.completionPercentage < 70"
+            [class.bg-danger-subtle]="habit.completionPercentage < 40"
+            [class.text-danger]="habit.completionPercentage < 40"
+          >
+            {{ habit.completionPercentage }}%
+          </span>
+        </td>
+        <td
+          *ngFor="let col of dayColumns"
+          class="text-center day-col"
+          [class.bg-light]="col.isWeekend"
+          [class.today-col]="col.isToday"
+        >
+          <button
+            type="button"
+            class="day-toggle rounded-circle border"
+            [class.completed]="isCompleted(habit, col.day)"
+            [style.backgroundColor]="isCompleted(habit, col.day) ? habit.color : '#ffffff'"
+            [style.borderColor]="isCompleted(habit, col.day) ? habit.color : '#d0d4d9'"
+            [style.color]="isCompleted(habit, col.day) ? '#ffffff' : '#6c757d'"
+            (click)="onCellClick(habit, col.day)"
+            [attr.aria-pressed]="isCompleted(habit, col.day)"
+            [attr.aria-label]="habit.name + ' on day ' + col.day"
+          >
+            <i class="bi" [class.bi-check-lg]="isCompleted(habit, col.day)"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

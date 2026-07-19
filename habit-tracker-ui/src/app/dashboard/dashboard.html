@@ -1,1 +1,122 @@
-<p>dashboard works!</p>
+<div class="d-flex dashboard-shell">
+  <app-sidebar [isOpenMobile]="isMobileSidebarOpen" (closeMobile)="closeMobileSidebar()"></app-sidebar>
+
+  <!-- main-content-col (defined in styles.css) sets min-width: 0 on this
+       flex item. Without it, a flex child never shrinks below its
+       content's natural width by default - so the wide habit table below
+       would force this whole column (and the page) wider than the
+       viewport instead of scrolling internally. -->
+  <div class="flex-grow-1 main-content-col">
+    <app-topbar
+      [username]="username"
+      [monthLabel]="monthLabel"
+      (previousMonth)="goToPreviousMonth()"
+      (nextMonth)="goToNextMonth()"
+      (toggleSidebar)="toggleMobileSidebar()"
+      (logout)="onLogout()"
+    ></app-topbar>
+
+    <main class="p-3 p-md-4">
+      <!-- ============================== ERROR STATE ============================== -->
+      <div class="alert alert-danger d-flex align-items-center justify-content-between flex-wrap gap-2" *ngIf="errorMessage && !isLoading" role="alert">
+        <span><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}</span>
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="retry()">Retry</button>
+      </div>
+
+      <!-- ============================== LOADING SKELETON ============================== -->
+      <ng-container *ngIf="isLoading">
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3" *ngFor="let i of [1, 2, 3, 4]">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+              <span class="placeholder-glow">
+                <span class="placeholder col-6 mb-2 d-block"></span>
+                <span class="placeholder col-4 d-block" style="height: 2rem"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <span class="placeholder-glow">
+            <span class="placeholder col-12 mb-3 d-block" style="height: 2.5rem" *ngFor="let i of [1, 2, 3, 4, 5]"></span>
+          </span>
+        </div>
+      </ng-container>
+
+      <!-- ============================== REAL CONTENT ============================== -->
+      <ng-container *ngIf="!isLoading && !errorMessage">
+        <!-- Stats row -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3">
+            <app-stat-card
+              icon="bi-bullseye"
+              label="Total Habits"
+              [value]="totalHabits.toString()"
+              subLabel="Active habits"
+              accent="primary"
+            ></app-stat-card>
+          </div>
+          <div class="col-6 col-lg-3">
+            <app-stat-card
+              icon="bi-graph-up-arrow"
+              label="Completion Rate"
+              [value]="completionRate + '%'"
+              subLabel="This month"
+              accent="success"
+            ></app-stat-card>
+          </div>
+          <div class="col-6 col-lg-3">
+            <app-stat-card
+              icon="bi-fire"
+              label="Current Streak"
+              [value]="currentStreak + ' Days'"
+              subLabel="Keep it up!"
+              accent="warning"
+            ></app-stat-card>
+          </div>
+          <div class="col-6 col-lg-3">
+            <app-stat-card
+              icon="bi-trophy"
+              label="Best Streak"
+              [value]="bestStreak + ' Days'"
+              [subLabel]="monthLabel"
+              accent="info"
+            ></app-stat-card>
+          </div>
+        </div>
+
+        <!-- Habit grid -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+          <div class="card-body p-3 p-md-4">
+            <app-habit-table [habits]="habits" [dayColumns]="dayColumns" (toggleDay)="onToggleDay($event)"></app-habit-table>
+          </div>
+        </div>
+
+        <!-- Tip + quote -->
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-body p-4 d-flex gap-3">
+                <i class="bi bi-bookmark-star-fill text-primary fs-4"></i>
+                <div>
+                  <h6 class="fw-semibold mb-1">Note</h6>
+                  <p class="text-secondary mb-0">{{ dailyTip }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+              <div class="card-body p-4 d-flex gap-3">
+                <i class="bi bi-lightbulb-fill text-warning fs-4"></i>
+                <div>
+                  <h6 class="fw-semibold mb-1">Tip</h6>
+                  <p class="text-secondary mb-0">{{ motivationalQuote }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </main>
+  </div>
+</div>

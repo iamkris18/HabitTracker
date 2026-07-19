@@ -1,0 +1,28 @@
+<div class="card h-100 border-0 shadow-sm rounded-4 hover-lift">
+  <div class="card-body p-4 d-flex align-items-start gap-3">
+    <div
+      class="stat-icon-badge rounded-4 d-inline-flex align-items-center justify-content-center flex-shrink-0"
+      [class]="'bg-' + accent + '-subtle text-' + accent"
+    >
+      <i class="bi fs-4" [class]="icon"></i>
+    </div>
+    <div>
+      <p class="text-secondary small mb-1">{{ label }}</p>
+      <div class="d-flex align-items-baseline gap-2">
+        <span class="fs-3 fw-bold">{{ value }}</span>
+        <span
+          class="badge rounded-pill small"
+          *ngIf="trend"
+          [class.text-success]="trendPositive"
+          [class.bg-success-subtle]="trendPositive"
+          [class.text-danger]="!trendPositive"
+          [class.bg-danger-subtle]="!trendPositive"
+        >
+          <i class="bi" [class.bi-arrow-up-short]="trendPositive" [class.bi-arrow-down-short]="!trendPositive"></i>
+          {{ trend }}
+        </span>
+      </div>
+      <p class="text-secondary small mb-0" *ngIf="subLabel">{{ subLabel }}</p>
+    </div>
+  </div>
+</div>
