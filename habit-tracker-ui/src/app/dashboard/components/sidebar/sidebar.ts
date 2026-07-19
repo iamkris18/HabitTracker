@@ -7,6 +7,7 @@ interface NavItem {
   icon: string;
   label: string;
   route: string;
+  disabled?:boolean;
 }
 
 /**
@@ -38,13 +39,23 @@ export class Sidebar {
    * real pages; "Calendar", "Statistics", and "Settings" are UI
    * placeholders for pages that don't exist yet.
    */
+  // readonly navItems: NavItem[] = [
+  //   { icon: 'bi-grid-1x2', label: 'Dashboard', route: '/dashboard' },
+  //   { icon: 'bi-list-check', label: 'Habits', route: '/habits' },
+  //   { icon: 'bi-calendar3', label: 'Calendar', route: '/dashboard1' },
+  //   { icon: 'bi-bar-chart-line', label: 'Statistics', route: '/dashboard2' },
+  //   { icon: 'bi-gear', label: 'Settings', route: '/dashboard3' },
+  // ];
+
+
   readonly navItems: NavItem[] = [
-    { icon: 'bi-grid-1x2', label: 'Dashboard', route: '/dashboard' },
-    { icon: 'bi-list-check', label: 'Habits', route: '/habits' },
-    { icon: 'bi-calendar3', label: 'Calendar', route: '/dashboard' },
-    { icon: 'bi-bar-chart-line', label: 'Statistics', route: '/dashboard' },
-    { icon: 'bi-gear', label: 'Settings', route: '/dashboard' },
-  ];
+  { icon: 'bi-grid-1x2', label: 'Dashboard', route: '/dashboard' },
+  { icon: 'bi-list-check', label: 'Habits', route: '/habits' },
+  { icon: 'bi-calendar3', label: 'Calendar', route: '/dashboard1', disabled: true },
+  { icon: 'bi-bar-chart-line', label: 'Statistics', route: '/dashboard2', disabled: true },
+  { icon: 'bi-gear', label: 'Settings', route: '/dashboard3', disabled: true },
+];
+  
 
   /** Called when a nav link is clicked - closes the mobile drawer, harmless on desktop. */
   onNavItemClick(): void {

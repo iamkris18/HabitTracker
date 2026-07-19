@@ -1,6 +1,6 @@
 <!-- Desktop sidebar: static column, always visible at lg+ -->
 <aside class="sidebar-desktop d-none d-lg-flex flex-column bg-white border-end p-3">
-  <a routerLink="/" class="d-flex align-items-center gap-2 text-decoration-none px-2 mb-4">
+  <a routerLink="/dashboard" class="d-flex align-items-center gap-2 text-decoration-none px-2 mb-4">
     <span
       class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary text-white"
       style="width: 36px; height: 36px"
@@ -13,7 +13,7 @@
   <nav class="nav flex-column gap-1">
     <a
       *ngFor="let item of navItems"
-      [routerLink]="item.route"
+      [routerLink]="item.disabled ? null : item.route"
       routerLinkActive="active"
       class="nav-link sidebar-link rounded-3 d-flex align-items-center gap-2 px-3 py-2"
     >

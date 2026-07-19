@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { NgFor, NgIf, JsonPipe } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
@@ -41,7 +41,7 @@ interface HabitCardViewModel extends Habit {
  */
 @Component({
   selector: 'app-habits',
-  imports: [NgFor, NgIf, FormsModule, ReactiveFormsModule, RouterLink, Sidebar, Topbar],
+  imports: [NgFor, NgIf, FormsModule, ReactiveFormsModule, RouterLink, Sidebar, Topbar,JsonPipe],
   templateUrl: './habits.html',
   styleUrl: './habits.css',
 })
@@ -239,11 +239,22 @@ export class Habits {
   }
 
   private loadCurrentMonthEntries(): void {
+
+    this.habitStorage.getHabits(this.authService.userId()).subscribe({
+      next:(data)=> 
+      {
+        this.habits.set(data);
+      }
+    })
     const today = new Date();
     this.habitStorage
       .getEntriesForMonth(this.authService.userId(), today.getFullYear(), today.getMonth() + 1)
       .subscribe({
-        next: (entries) => this.monthEntries.set(entries),
+        next: (entries) =>
+          {
+            this.monthEntries.set(entries)
+          },
+        
         // Non-fatal: the page still works without this-month mini-stats,
         // they'll just show as 0% / no streak until the next successful load.
         error: (err) => console.error("Couldn't load this month's completions", err),
